@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Keyboard Fixer (EN→AR)",
+  "version": "1.0",
+  "description": "تحويل النصوص المكتوبة بلوحة إنجليزي إلى الحروف العربية الصحيحة.",
+  "permissions": ["contextMenus", "scripting", "activeTab", "clipboardWrite"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Keyboard Fixer"
+  }
+}

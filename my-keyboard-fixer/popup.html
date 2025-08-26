@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحويل لوحة المفاتيح</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Tajawal", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            resize: vertical;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        textarea::placeholder {
+            color: #a0aec0;
+            font-style: italic;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-family: inherit;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        #convertBtn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        #convertBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        #reverseBtn {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        #reverseBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(245, 87, 108, 0.3);
+        }
+
+        #copyBtn {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            flex-basis: 100%;
+        }
+
+        #copyBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        #clearBtn {
+            background: linear-gradient(135deg, #fa709a, #fee140);
+            color: white;
+        }
+
+        #clearBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(250, 112, 154, 0.3);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .output-group {
+            position: relative;
+        }
+
+        .char-count {
+            position: absolute;
+            bottom: 8px;
+            left: 12px;
+            font-size: 12px;
+            color: #718096;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        #toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 25px rgba(34, 197, 94, 0.3);
+            z-index: 1000;
+        }
+
+        #toast.show {
+            transform: translateX(0);
+        }
+
+        .conversion-info {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #92400e;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .conversion-info.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .keyboard-hint {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .hint-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .kbd {
+            background: #edf2f7;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-family: monospace;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            button {
+                min-width: auto;
+            }
+        }
+
+        .loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .loading::after {
+            content: '';
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 محول النصوص المتطور</h1>
+        
+        <div class="input-group">
+            <label class="input-label" for="inputText">النص المراد تحويله:</label>
+            <textarea id="inputText" placeholder="ألصق أو اكتب النص هنا... يمكنك استخدام Ctrl+V للصق"></textarea>
+            <div class="char-count" id="inputCount">0 حرف</div>
+        </div>
+
+        <div class="conversion-info" id="conversionInfo">
+            💡 سيتم تحويل النص تلقائياً أثناء الكتابة
+        </div>
+
+        <div class="buttons">
+            <button id="convertBtn">🔄 تحويل</button>
+            <button id="reverseBtn">↩️ عكس</button>
+            <button id="copyBtn">📋 نسخ النتيجة</button>
+            <button id="clearBtn">🗑️ مسح الكل</button>
+        </div>
+
+        <div class="input-group output-group">
+            <label class="input-label" for="outputText">النص بعد التحويل:</label>
+            <textarea id="outputText" readonly placeholder="ستظهر النتيجة هنا..."></textarea>
+            <div class="char-count" id="outputCount">0 حرف</div>
+        </div>
+
+        <div class="keyboard-hint">
+            <div class="hint-item">
+                <span class="kbd">Ctrl</span> + <span class="kbd">A</span>
+                <span>تحديد الكل</span>
+            </div>
+            <div class="hint-item">
+                <span class="kbd">Ctrl</span> + <span class="kbd">C</span>
+                <span>نسخ</span>
+            </div>
+            <div class="hint-item">
+                <span class="kbd">Ctrl</span> + <span class="kbd">V</span>
+                <span>لصق</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast">✅ تم نسخ النص بنجاح!</div>
+
+    <script>
+        // Keyboard mapping for Arabic-English conversion
+        const arabicToEnglish = {
+            'ض': 'q', 'ص': 'w', 'ث': 'e', 'ق': 'r', 'ف': 't',
+            'غ': 'y', 'ع': 'u', 'ه': 'i', 'خ': 'o', 'ح': 'p',
+            'ج': '[', 'د': ']', 'ش': 's', 'س': 's', 'ي': 'b',
+            'ب': 'n', 'ل': 'l', 'ا': 'a', 'ت': 'f', 'ن': 'k',
+            'م': 'm', 'ك': 'c', 'ط': 'x', 'ئ': 'z', 'ء': 'x',
+            'ؤ': 'c', 'ر': 'v', 'لا': 'b', 'ى': 'n', 'ة': 'm',
+            'و': ',', 'ز': '.', 'ظ': '/', '؟': '?', '،': ',',
+            '؛': ';', '÷': '/', '×': '*', '—': '-', '+': '=',
+            'ً': 'W', 'ٌ': 'E', 'ٍ': 'R', 'َ': 'T', 'ُ': 'Y',
+            'ِ': 'U', 'ّ': 'I', 'ْ': 'O', 'ٰ': 'P', '¤': '$', 
+            '€': 'E', '£': 'L', '¥': 'Y', '₩': 'W', '₪': 'S',
+            '₫': 'D', '₭': 'K', '₮': 'T', '₱': 'P', '₲': 'G',
+            '₳': 'A', '₴': 'H', '₵': 'C', '₺': 'L', '₼': 'M', '₽': 'R',
+            ' ': ' ' ,'\n': '\n', '\t': '\t',
+            '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+            '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+            'َ': 'a', 'ً': 'a', 'ُ': 'u', 'ٌ': 'u', 'ِ': 'i', 'ٍ': 'i',
+            'ّ': '', 'ْ': '', 'ٰ': 'a'
+            
+        };
+
+        const englishToArabic = Object.fromEntries(
+            Object.entries(arabicToEnglish).map(([k, v]) => [v, k])
+        );
+
+        // DOM elements
+        const inputText = document.getElementById('inputText');
+        const outputText = document.getElementById('outputText');
+        const convertBtn = document.getElementById('convertBtn');
+        const reverseBtn = document.getElementById('reverseBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const toast = document.getElementById('toast');
+        const inputCount = document.getElementById('inputCount');
+        const outputCount = document.getElementById('outputCount');
+        const conversionInfo = document.getElementById('conversionInfo');
+
+        // Conversion functions
+        function convertText(text, mapping) {
+            return text.split('').map(char => mapping[char] || char).join('');
+        }
+
+        function arabicToEnglishConvert(text) {
+            return convertText(text, arabicToEnglish);
+        }
+
+        function englishToArabicConvert(text) {
+            return convertText(text, englishToArabic);
+        }
+
+        function autoDetectAndConvert(text) {
+            const arabicPattern = /[\u0600-\u06FF]/;
+            if (arabicPattern.test(text)) {
+                return arabicToEnglishConvert(text);
+            } else {
+                return englishToArabicConvert(text);
+            }
+        }
+
+        function updateCharCount() {
+            const inputLength = inputText.value.length;
+            const outputLength = outputText.value.length;
+            inputCount.textContent = `${inputLength} حرف`;
+            outputCount.textContent = `${outputLength} حرف`;
+        }
+
+        function showToast(message = '✅ تم نسخ النص بنجاح!') {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function showConversionInfo() {
+            conversionInfo.classList.add('show');
+            setTimeout(() => {
+                conversionInfo.classList.remove('show');
+            }, 3000);
+        }
+
+        // Event listeners
+        inputText.addEventListener('input', () => {
+            const converted = autoDetectAndConvert(inputText.value);
+            outputText.value = converted;
+            updateCharCount();
+            
+            if (inputText.value.length > 0) {
+                showConversionInfo();
+            }
+        });
+
+        convertBtn.addEventListener('click', () => {
+            if (!inputText.value.trim()) {
+                showToast('⚠️ يرجى إدخال نص للتحويل');
+                return;
+            }
+
+            convertBtn.classList.add('loading');
+            setTimeout(() => {
+                const converted = autoDetectAndConvert(inputText.value);
+                outputText.value = converted;
+                updateCharCount();
+                convertBtn.classList.remove('loading');
+                showToast('✅ تم التحويل بنجاح!');
+            }, 500);
+        });
+
+        reverseBtn.addEventListener('click', () => {
+            if (!outputText.value.trim()) {
+                showToast('⚠️ لا يوجد نص للعكس');
+                return;
+            }
+
+            const temp = inputText.value;
+            inputText.value = outputText.value;
+            outputText.value = temp;
+            updateCharCount();
+            showToast('🔄 تم عكس النصوص!');
+        });
+
+        copyBtn.addEventListener('click', async () => {
+            if (!outputText.value.trim()) {
+                showToast('⚠️ لا يوجد نص للنسخ');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(outputText.value);
+                showToast();
+                
+                // Visual feedback
+                copyBtn.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    copyBtn.style.transform = '';
+                }, 150);
+            } catch (err) {
+                // Fallback for older browsers
+                outputText.select();
+                document.execCommand('copy');
+                showToast();
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            inputText.value = '';
+            outputText.value = '';
+            updateCharCount();
+            showToast('🗑️ تم مسح النصوص!');
+            inputText.focus();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey) {
+                switch(e.key) {
+                    case 'Enter':
+                        e.preventDefault();
+                        convertBtn.click();
+                        break;
+                    case 'r':
+                        e.preventDefault();
+                        reverseBtn.click();
+                        break;
+                    case 'd':
+                        e.preventDefault();
+                        clearBtn.click();
+                        break;
+                }
+            }
+        });
+
+        // Initialize
+        updateCharCount();
+        inputText.focus();
+
+        // Auto-resize textareas
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.max(120, textarea.scrollHeight) + 'px';
+        }
+
+        inputText.addEventListener('input', () => autoResize(inputText));
+        outputText.addEventListener('input', () => autoResize(outputText));
+
+        // Add smooth animations for better UX
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        });
+
+        // Enhanced focus management
+        inputText.addEventListener('focus', () => {
+            inputText.parentElement.style.transform = 'scale(1.02)';
+        });
+
+        inputText.addEventListener('blur', () => {
+            inputText.parentElement.style.transform = '';
+        });
+    </script>
+</body>
+</html>

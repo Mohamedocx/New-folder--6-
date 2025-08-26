@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "محول النصوص المتطور",
+  "description": "تحويل النصوص بين لوحة المفاتيح العربية والإنجليزية بسهولة",
+  "version": "1.0",
+  "action": {
+    "default_popup": "popup.html"
+ 
+  },
+  "permissions": [
+    "clipboardWrite",
+    "clipboardRead"
+  ]
+}
